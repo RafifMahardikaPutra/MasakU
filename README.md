@@ -122,6 +122,7 @@ Halaman utama (`index.php`) akan menampilkan daftar resep. Daftar resep, pencari
 
 Setelah login, Anda dapat menambah, mengedit, menyimpan, dan menyukai resep.
 
+![image Alt](https://github.com/RafifMahardikaPutra/MasakU/blob/main/MasakU%20Dashboard.png?raw=true)
 
 
 ### Troubleshooting
