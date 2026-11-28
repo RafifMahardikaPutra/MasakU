@@ -1,47 +1,141 @@
-# Web Aplikasi Berbagi Resep Makanan Masak-U
+# Masak-U — Web Aplikasi Berbagi Resep Makanan
 
-Web Aplikasi Masak-U adalah sebuah Web Aplikasi yang mempermudah pengguna untuk menemukan inspirasi memasak dan saling berbagi kreasi makanan. Untuk pengguna yang bingung menentukan menu masakan harian dan ingin mempersingkat waktu dalam mencari atau menyimpan ide resep masakan yang praktis.
+Aplikasi web berbagi resep masakan yang dibangun dengan **PHP + MySQL (MariaDB)** dan antarmuka **Bootstrap 5 + jQuery + AJAX**.
 
-Web Aplikasi ini di khususkan untuk pengguna seperti:
-1. Semua Mahasiswa
-2. Ibu Rumah Tangga
-3. Penggemar Kuliner
+---
 
-Fitur Pengguna
-1. Memasukan / Menambah Resep Makanan
-2. Mengedit Resep Makanan
-3. Menyimpan Resep Pengguna Lain
-4. Memberi Like Pada Resep
-5. Mencari Resep
-6. Menghapus Resep
+## Masalah
 
-### Aksesibilitas — Kontras Warna WCAG Level AA
+1. **Sulit menentukan menu harian.** Mahasiswa, ibu rumah tangga, dan penggemar kuliner sering kehabisan ide memasak dan menghabiskan waktu lama hanya untuk mencari inspirasi menu.
+2. **Resep tersebar dan tidak tersimpan.** Resep yang menarik ditemukan di media sosial/forum, tetapi mudah hilang dan sulit dicari kembali karena tidak terpusat.
+3. **Tidak ada tempat berbagi resep secara sederhana.** Pengguna yang punya kreasi makanan tidak punya wadah ringan untuk mempublikasikannya tanpa proses rumit seperti media sosial.
+4. **Tidak ada umpan balik dari resep yang dibagikan.** Pengunggah resep tidak tahu resepnya disukai atau tidak.
+5. **Masalah aksesibilitas antarmuka.** Banyak web resep menggunakan warna dengan kontras rendah sehingga sulit dibaca oleh pengguna dengan keterbatasan penglihatan, serta fokus keyboard yang tidak terlihat.
 
-Seluruh antarmuka project memakai palet warna terpusat di `assets/style.css` blok `:root`,
-yang sudah dihitung dan dideklarasikan memenuhi **WCAG 2.1 Level AA**:
+---
 
-| Elemen | Warna | Rasio | Syarat |
-|---|---|---|---|
-| Teks utama / kartu | `#1a1a1a` atas putih | 17.40 : 1 | ≥ 4.5 (SC 1.4.3) |
-| Teks sekunder (meta, label, kategori) | `#666666` atas putih | 5.74 : 1 | ≥ 4.5 |
-| Judul & link aksen | `#C2410C` atas putih | 5.18 : 1 | ≥ 4.5 |
-| State hover link | `#9A3412` atas putih | 7.31 : 1 | ≥ 4.5 |
-| Tombol & badge (teks putih) | `#B45309` | 5.02 : 1 | ≥ 4.5 |
-| State hover tombol | `#92400E` (teks putih) | 7.09 : 1 | ≥ 4.5 |
-| Footer (teks putih) | `#6B3A2A` | 9.28 : 1 | ≥ 4.5 |
-| Heading/link hover footer | `#F0A57E` atas `#6B3A2A` | 4.59 : 1 | ≥ 4.5 |
-| Teks footer bawah | `#d6c7bb` atas `#6B3A2A` | 5.63 : 1 | ≥ 4.5 |
-| Placeholder input | `#5f544c` | 6.33 : 1 | ≥ 4.5 |
-| Border komponen & ikon (SC 1.4.11) | `#767676` atas putih | 4.54 : 1 | ≥ 3.0 |
-| Indikator fokus keyboard (SC 2.4.7) | `#9A3412` (putih) / `#F0A57E` (footer) | 7.31 : 1 / 4.59 : 1 | ≥ 3.0 |
-| Overlay latar background | putih 0.55 di atas foto | 5.18 : 1 (kasus terburuk) | ≥ 4.5 |
+## Solusi
 
-Aturan teknis yang ditambahkan:
-- Blok `:root` sebagai satu-satunya sumber warna — mengganti semua hex hardcoded yang gagal kontras.
-- `:focus-visible` global + varian khusus footer (SC 2.4.7 Focus Visible).
-- Override focus ring & placeholder bawaan Bootstrap 5 pada halaman login/register.
-- `tambah_resep.php` kini ikut memuat `assets/style.css` agar standar kontras berlaku di semua halaman.
-- Pesan kesalahan login memakai kelas `.auth-message` (8.48 : 1).
+Membangun web aplikasi **Masak-U** yang menyediakan satu tempat untuk mencari, menyimpan, menerbitkan, dan menilai resep masakan.
+
+| Masalah | Solusi |
+|---|---|
+| Ide menu terbatas | Fitur **cari resep** (real-time via AJAX) dan **filter kategori** (Makanan Berat, Makanan Ringan, Minuman) |
+| Resep tersebar | Fitur **simpan resep** milik pengguna lain ke halaman profil |
+| Sulit berbagi kreasi | Fitur **tambah / edit / hapus resep** dengan upload foto makanan |
+| Tidak ada umpan balik | Fitur **like** pada setiap resep dengan jumlah like |
+| Aksesibilitas buruk | Palet warna terpusat di `assets/style.css` (`:root`) yang memenuhi **WCAG 2.1 Level AA**, `:focus-visible` global, dan focus ring khusus footer |
+
+**Cara kerja singkat:**
+
+- Halaman dibangun dengan PHP prosedural (`mysqli`) dan satu file koneksi: `connection.php`.
+- Data resep diambil lewat endpoint JSON `rest/list_makanan.php` lalu dirender oleh `ajax.js` secara asinkron (halaman tidak perlu reload).
+- Autentikasi memakai `session` PHP dengan `password_hash()`/`password_verify()` (bcrypt).
+- Struktur file interaksi: `index.php` (beranda), `login.php` / `register.php`, `profile.php`, `detail_resep.php`, `tambah_resep.php`, `edit_resep.php`, plus file aksi `submit_resep.php`, `like_resep.php`, `unlike_resep.php`, `simpan_resep.php`, `hapus_simpan_resep.php`, `hapus_resep.php`.
+
+---
+
+## Hasil
+
+**Fitur yang dihasilkan:**
+
+- ✅ Registrasi & login pengguna (password ter-hash bcrypt, session-based)
+- ✅ Tambah resep (nama makanan, bahan, langkah, kategori, upload foto)
+- ✅ Edit & hapus resep milik sendiri
+- ✅ Simpan / lepas simpan resep milik pengguna lain
+- ✅ Like / unlike resep beserta jumlah like
+- ✅ Pencarian resep real-time (nama makanan & bahan)
+- ✅ Filter resep per kategori
+- ✅ Halaman detail resep dan halaman profil pengguna
+- ✅ Profil pengguna dengan foto (default bila belum diunggah)
+
+**Struktur database (`DB/masaku.sql`):**
+
+| Tabel | Fungsi |
+|---|---|
+| `users` | Akun pengguna (`username`, `password` bcrypt, `name`, `photo`) |
+| `posts` | Resep (`nama_makanan`, `bahan_bahan`, `langkah_langkah`, `kategori`, `foto`, `created_at`) |
+| `likes` | Like pengguna terhadap resep |
+| `simpan_resep` | Daftar resep yang disimpan pengguna |
+
+**Data contoh bawaan (seed):**
+
+- Akun: `joko` / `kuro` (password ter-hash, bisa diganti lewat register baru)
+- 4 resep contoh & beberapa data like/simpan
+
+
+## Cara Menjalankan Project
+
+### 1. Prasyarat
+
+- [XAMPP](https://www.apachefriends.org/) (Apache, MariaDB/MySQL, PHP 8.x) — atau WAMP/Laragon
+- Browser (Chrome/Firefox/Edge)
+
+### 2. Salin folder project
+
+Salin folder `MasakU` ke folder dokument root XAMPP:
+
+```
+C:\xampp\htdocs\MasakU
+```
+
+### 3. Jalankan Apache & MySQL
+
+Buka **XAMPP Control Panel** → klik **Start** pada **Apache** dan **MySQL**.
+
+### 4. Import database
+
+1. Buka `http://localhost/phpmyadmin`
+2. Klik tab **Import** → pilih file `DB/masaku.sql`
+3. Klik **Go** — database `masaku` beserta 4 tabel (`users`, `posts`, `likes`, `simpan_resep`) dan data contoh akan terbuat.
+
+> File dump juga bisa dijalankan lewat terminal:
+> ```bash
+> mysql -u root < DB/masaku.sql
+> ```
+
+### 5. Cek koneksi database
+
+Pastikan isi `connection.php` sesuai dengan konfigurasi XAMPP Anda:
+
+```php
+$host = "localhost";
+$user = "root";
+$pass = "";        // default XAMPP: kosong
+$db   = "masaku";  // harus sama dengan nama database hasil import
+```
+
+### 6. Buka aplikasi
+
+Arahkan browser ke:
+
+```
+http://localhost/MasakU/
+```
+
+Halaman utama (`index.php`) akan menampilkan daftar resep. Daftar resep, pencarian, dan filter dimuat lewat AJAX dari `rest/list_makanan.php`, jadi pastikan Apache berjalan lancar agar data tampil.
+
+### 7. Login / daftar
+
+- Buka `http://localhost/MasakU/register.php` untuk membuat akun baru, atau
+- Login di `http://localhost/MasakU/login.php` (data contoh: `joko`).
+
+Setelah login, Anda dapat menambah, mengedit, menyimpan, dan menyukai resep.
+
+
+
+### Troubleshooting
+
+| Gejala | Penyebab / Solusi |
+|---|---|
+| Halaman blank / `Database error!` | MySQL belum jalan atau nama database bukan `masaku` |
+| Daftar resep kosong | Import `DB/masaku.sql` belum dilakukan, atau `rest/list_makanan.php` gagal (cek Network di DevTools) |
+| Foto resep tidak muncul | Folder `makanan/` (upload resep) & `profile/` (foto pengguna) tidak ada atau tidak dapat ditulis |
+| Foto profil pengguna default semua | Pastikan folder `profile/` berisi `default.png` |
+| CSS tidak termuat | Folder `assets/style.css` tidak ada di lokasi yang benar |
+| Port 80 bentrok | Ubah port Apache di `http://localhost:8080` (XAMPP → Config → Apache → httpd.conf) |
+
+---
 
 ### Susunan Tim
 
@@ -50,4 +144,3 @@ NIM          | Nama                  | Username Github
 607062500044 | Muhammad Ikram Idrus  | muhikram2725-hub
 607062500042 | Rafif Mahardika Putra | RafifMahardikaPutra
 6070620xxxx  | Naufal Faturrahman    | Naufal200
-
